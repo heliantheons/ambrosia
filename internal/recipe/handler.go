@@ -7,10 +7,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/heliantheon/ambrosia/internal/dto"
-	"github.com/heliantheon/ambrosia/internal/models"
-	"github.com/heliantheon/common/helpers"
-	"github.com/heliantheon/common/patch"
+	"github.com/heliantheons/ambrosia/internal/dto"
+	"github.com/heliantheons/ambrosia/internal/models"
+	"github.com/heliantheons/common/helpers"
+	"github.com/heliantheons/common/patch"
 )
 
 // Handler 菜谱处理器

@@ -8,9 +8,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/heliantheon/aegis-go/guard"
-	"github.com/heliantheon/ambrosia/internal/dto"
-	"github.com/heliantheon/common/logger"
+	"github.com/heliantheons/aegis-go/guard"
+	"github.com/heliantheons/ambrosia/internal/dto"
+	"github.com/heliantheons/common/logger"
 )
 
 // Handler 推荐处理器

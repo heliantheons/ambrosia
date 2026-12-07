@@ -8,9 +8,9 @@ import (
 
 	"gorm.io/gorm"
 
-	baseconfig "github.com/heliantheon/common/config"
-	pkgdb "github.com/heliantheon/common/database"
-	"github.com/heliantheon/common/logger"
+	baseconfig "github.com/heliantheons/common/config"
+	pkgdb "github.com/heliantheons/common/database"
+	"github.com/heliantheons/common/logger"
 )
 
 // Cfg 返回 Ambrosia 配置单例

@@ -6,12 +6,12 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/heliantheon/aegis-go/guard"
-	ambrosiaconfig "github.com/heliantheon/ambrosia/config"
-	ambrosia "github.com/heliantheon/ambrosia/internal"
-	"github.com/heliantheon/common/config"
-	"github.com/heliantheon/common/logger"
-	"github.com/heliantheon/common/observability"
+	"github.com/heliantheons/aegis-go/guard"
+	ambrosiaconfig "github.com/heliantheons/ambrosia/config"
+	ambrosia "github.com/heliantheons/ambrosia/internal"
+	"github.com/heliantheons/common/config"
+	"github.com/heliantheons/common/logger"
+	"github.com/heliantheons/common/observability"
 )
 
 // @title Helios API

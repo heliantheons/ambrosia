@@ -6,7 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/heliantheon/ambrosia/internal/models"
+	"github.com/heliantheons/ambrosia/internal/models"
 )
 
 // Handler 标签处理器

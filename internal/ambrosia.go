@@ -6,17 +6,17 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/heliantheon/aegis-go/guard"
-	reqr "github.com/heliantheon/aegis-go/guard/requirement"
-	"github.com/heliantheon/aegis-go/utilities/relation"
-	ambrosiaconfig "github.com/heliantheon/ambrosia/config"
-	"github.com/heliantheon/ambrosia/internal/favorite"
-	"github.com/heliantheon/ambrosia/internal/history"
-	"github.com/heliantheon/ambrosia/internal/home"
-	"github.com/heliantheon/ambrosia/internal/preference"
-	"github.com/heliantheon/ambrosia/internal/recipe"
-	"github.com/heliantheon/ambrosia/internal/recommend"
-	"github.com/heliantheon/ambrosia/internal/tag"
+	"github.com/heliantheons/aegis-go/guard"
+	reqr "github.com/heliantheons/aegis-go/guard/requirement"
+	"github.com/heliantheons/aegis-go/utilities/relation"
+	ambrosiaconfig "github.com/heliantheons/ambrosia/config"
+	"github.com/heliantheons/ambrosia/internal/favorite"
+	"github.com/heliantheons/ambrosia/internal/history"
+	"github.com/heliantheons/ambrosia/internal/home"
+	"github.com/heliantheons/ambrosia/internal/preference"
+	"github.com/heliantheons/ambrosia/internal/recipe"
+	"github.com/heliantheons/ambrosia/internal/recommend"
+	"github.com/heliantheons/ambrosia/internal/tag"
 )
 
 type Ambrosia struct {

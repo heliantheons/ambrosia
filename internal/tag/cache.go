@@ -7,7 +7,7 @@ import (
 	"github.com/dgraph-io/ristretto/v2"
 	"gorm.io/gorm"
 
-	"github.com/heliantheon/ambrosia/internal/models"
+	"github.com/heliantheons/ambrosia/internal/models"
 )
 
 const (
