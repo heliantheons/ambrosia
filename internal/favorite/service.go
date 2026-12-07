@@ -7,7 +7,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/heliantheon/ambrosia/internal/models"
+	"github.com/heliantheons/ambrosia/internal/models"
 )
 
 // Service 收藏服务

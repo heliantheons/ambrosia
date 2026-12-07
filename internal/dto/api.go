@@ -1,6 +1,6 @@
 package dto
 
-import "github.com/heliantheon/ambrosia/internal/models"
+import "github.com/heliantheons/ambrosia/internal/models"
 
 type RecipeListItem struct {
 	ID               string      `json:"id"`

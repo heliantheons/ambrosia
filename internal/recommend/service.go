@@ -13,12 +13,12 @@ import (
 	"github.com/sashabaranov/go-openai"
 	"gorm.io/gorm"
 
-	"github.com/heliantheon/ambrosia/config"
-	"github.com/heliantheon/ambrosia/internal/models"
-	"github.com/heliantheon/ambrosia/internal/tag"
-	"github.com/heliantheon/common/amap"
-	"github.com/heliantheon/common/helpers"
-	"github.com/heliantheon/common/logger"
+	"github.com/heliantheons/ambrosia/config"
+	"github.com/heliantheons/ambrosia/internal/models"
+	"github.com/heliantheons/ambrosia/internal/tag"
+	"github.com/heliantheons/common/amap"
+	"github.com/heliantheons/common/helpers"
+	"github.com/heliantheons/common/logger"
 )
 
 // Service 推荐服务

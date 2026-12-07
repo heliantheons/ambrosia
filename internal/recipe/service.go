@@ -10,9 +10,9 @@ import (
 	"github.com/dgraph-io/ristretto/v2"
 	"gorm.io/gorm"
 
-	"github.com/heliantheon/ambrosia/internal/models"
-	"github.com/heliantheon/ambrosia/internal/tag"
-	"github.com/heliantheon/common/logger"
+	"github.com/heliantheons/ambrosia/internal/models"
+	"github.com/heliantheons/ambrosia/internal/tag"
+	"github.com/heliantheons/common/logger"
 )
 
 const (
