@@ -22,7 +22,7 @@ func Cfg() *baseconfig.Cfg {
 func Validate() error {
 	var errs []error
 	for _, key := range []string{
-		"db.url", "aegis.audience", "aegis.issuer", "aegis.secret-key",
+		"db.url", "aegis.audience", "aegis.endpoint", "aegis.secret-key",
 		"openrouter.api-key", "openrouter.model", "amap.api-key",
 	} {
 		if strings.TrimSpace(Cfg().GetString(key)) == "" {
@@ -44,13 +44,13 @@ func GetAegisAudience() string {
 	return audience
 }
 
-// GetAegisIssuer 获取 Aegis API/issuer 端点。
-func GetAegisIssuer() string {
-	issuer := strings.TrimRight(Cfg().GetString("aegis.issuer"), "/")
-	if issuer == "" {
+// GetAegisEndpoint 获取 Aegis HTTP API 端点（用于拉取公钥与调用 /check）。
+func GetAegisEndpoint() string {
+	endpoint := strings.TrimRight(Cfg().GetString("aegis.endpoint"), "/")
+	if endpoint == "" {
 		return "https://aegis.heliannuuthus.com/api"
 	}
-	return issuer
+	return endpoint
 }
 
 // GetAegisSecretKeyBytes 获取 Ambrosia 服务的 48 字节 token seed。

@@ -74,7 +74,7 @@ func initTokenManager() {
 	if err != nil {
 		logger.Fatalf("初始化 Ambrosia token manager 失败: %v", err)
 	}
-	if err := guard.NewServiceTokenManager(ambrosiaconfig.GetAegisIssuer(), ambrosiaconfig.GetAegisAudience(), seed); err != nil {
+	if err := guard.NewServiceTokenManager(ambrosiaconfig.GetAegisEndpoint(), ambrosiaconfig.GetAegisAudience(), seed); err != nil {
 		logger.Fatalf("初始化 Ambrosia token manager 失败: %v", err)
 	}
 }
