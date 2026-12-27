@@ -21,11 +21,8 @@ endpoint = "https://aegis.heliannuuthus.com/api"
 # 由 scripts/initialize-hermes.py 生成。
 secret-key = ""
 
-[openrouter]
-api-key = ""
-model = "xiaomi/mimo-v2-flash:free"
-
 [amap]
+# 可选：配置后启用城市逆地理编码与天气上下文
 api-key = ""
 
 [[home.banners]]
