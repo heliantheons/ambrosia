@@ -41,6 +41,7 @@ var categoryNames = map[string]string{
 
 type IngredientRequest struct {
 	Name         string   `json:"name" binding:"required"`
+	Category     *string  `json:"category"`
 	Quantity     *float64 `json:"quantity"`
 	Unit         *string  `json:"unit"`
 	TextQuantity string   `json:"text_quantity" binding:"required"`
@@ -124,7 +125,7 @@ type CategoryResponse struct {
 	Label string `json:"label"`
 }
 
-// CreateRecipe 创建菜谱
+// CreateRecipe 创建菜谱（管理员写入公共主库）
 // @Summary 创建新菜谱
 // @Tags recipes
 // @Accept json
@@ -134,60 +135,12 @@ type CategoryResponse struct {
 // @Failure 400 {object} map[string]string
 // @Router /api/recipes [post]
 func (h *Handler) CreateRecipe(c *gin.Context) {
-	var req RecipeCreateRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})
-		return
-	}
+	h.createRecipeWithSource(c, models.RecipeSourceCatalog)
+}
 
-	recipeID := req.ID
-	if recipeID == "" {
-		recipeID = helpers.GenerateRecipeID()
-	}
-
-	recipeModel := models.Recipe{
-		RecipeID:         recipeID,
-		Name:             req.Name,
-		Description:      req.Description,
-		Images:           req.Images,
-		Category:         req.Category,
-		Difficulty:       req.Difficulty,
-		Servings:         req.Servings,
-		PrepTimeMinutes:  req.PrepTimeMinutes,
-		CookTimeMinutes:  req.CookTimeMinutes,
-		TotalTimeMinutes: req.TotalTimeMinutes,
-	}
-
-	ingredients := make([]models.Ingredient, len(req.Ingredients))
-	for i, ing := range req.Ingredients {
-		ingredients[i] = models.Ingredient{
-			Name:         ing.Name,
-			Quantity:     ing.Quantity,
-			Unit:         ing.Unit,
-			TextQuantity: ing.TextQuantity,
-			Notes:        ing.Notes,
-		}
-	}
-
-	steps := make([]models.Step, len(req.Steps))
-	for i, step := range req.Steps {
-		steps[i] = models.Step{
-			Step:        step.Step,
-			Description: step.Description,
-		}
-	}
-
-	if err := h.service.CreateRecipe(c.Request.Context(), &recipeModel, ingredients, steps, req.AdditionalNotes); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})
-		return
-	}
-
-	createdRecipe, err := h.service.GetRecipe(c.Request.Context(), recipeModel.RecipeID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": err.Error()})
-		return
-	}
-	c.JSON(http.StatusCreated, h.toRecipeResponse(createdRecipe))
+// CreateUserRecipe 创建用户/外部 API 提交的菜谱（零外部 AI，开放给用户与外部 Agent 调用）
+func (h *Handler) CreateUserRecipe(c *gin.Context) {
+	h.createRecipeWithSource(c, models.RecipeSourceUser)
 }
 
 // GetRecipes 获取菜谱列表
@@ -486,6 +439,74 @@ func (h *Handler) CreateRecipesBatch(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, responses)
+}
+
+func (h *Handler) createRecipeWithSource(c *gin.Context, sourceType string) {
+	var req RecipeCreateRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})
+		return
+	}
+
+	recipeID := req.ID
+	if recipeID == "" {
+		recipeID = helpers.GenerateRecipeID()
+	}
+
+	difficulty := req.Difficulty
+	if difficulty < 1 || difficulty > 5 {
+		difficulty = 2
+	}
+	servings := req.Servings
+	if servings < 1 {
+		servings = 2
+	}
+
+	recipeModel := models.Recipe{
+		RecipeID:         recipeID,
+		Name:             req.Name,
+		Description:      req.Description,
+		Images:           req.Images,
+		Category:         req.Category,
+		Difficulty:       difficulty,
+		Servings:         servings,
+		PrepTimeMinutes:  req.PrepTimeMinutes,
+		CookTimeMinutes:  req.CookTimeMinutes,
+		TotalTimeMinutes: req.TotalTimeMinutes,
+		SourceType:       sourceType,
+	}
+
+	ingredients := make([]models.Ingredient, len(req.Ingredients))
+	for i, ing := range req.Ingredients {
+		ingredients[i] = models.Ingredient{
+			Name:         ing.Name,
+			Category:     ing.Category,
+			Quantity:     ing.Quantity,
+			Unit:         ing.Unit,
+			TextQuantity: ing.TextQuantity,
+			Notes:        ing.Notes,
+		}
+	}
+
+	steps := make([]models.Step, len(req.Steps))
+	for i, step := range req.Steps {
+		steps[i] = models.Step{
+			Step:        step.Step,
+			Description: step.Description,
+		}
+	}
+
+	if err := h.service.CreateRecipe(c.Request.Context(), &recipeModel, ingredients, steps, req.AdditionalNotes); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})
+		return
+	}
+
+	createdRecipe, err := h.service.GetRecipe(c.Request.Context(), recipeModel.RecipeID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": err.Error()})
+		return
+	}
+	c.JSON(http.StatusCreated, h.toRecipeResponse(createdRecipe))
 }
 
 func (h *Handler) toRecipeResponse(r *models.Recipe) *RecipeResponse {

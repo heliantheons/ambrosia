@@ -16,6 +16,7 @@ import (
 	"github.com/heliantheons/ambrosia/internal/preference"
 	"github.com/heliantheons/ambrosia/internal/recipe"
 	"github.com/heliantheons/ambrosia/internal/recommend"
+	"github.com/heliantheons/ambrosia/internal/store"
 	"github.com/heliantheons/ambrosia/internal/tag"
 )
 
@@ -28,6 +29,7 @@ type Ambrosia struct {
 	tagHandler        *tag.Handler
 	recommendHandler  *recommend.Handler
 	preferenceHandler *preference.Handler
+	storeHandler      *store.Handler
 }
 
 func New(db *gorm.DB) (*Ambrosia, error) {
@@ -53,6 +55,10 @@ func New(db *gorm.DB) (*Ambrosia, error) {
 	if err != nil {
 		return nil, fmt.Errorf("创建推荐服务失败: %w", err)
 	}
+	storeHandler, err := store.NewHandler(db)
+	if err != nil {
+		return nil, fmt.Errorf("创建门店服务失败: %w", err)
+	}
 
 	return &Ambrosia{
 		guard:             g,
@@ -63,6 +69,7 @@ func New(db *gorm.DB) (*Ambrosia, error) {
 		tagHandler:        tag.NewHandler(db),
 		recommendHandler:  recommendHandler,
 		preferenceHandler: preference.NewHandler(db),
+		storeHandler:      storeHandler,
 	}, nil
 }
 
@@ -108,6 +115,16 @@ func (a *Ambrosia) RegisterRoutes(r gin.IRouter) {
 			preferenceGroup.GET("", a.preferenceHandler.GetUserPreferences)
 			preferenceGroup.PUT("", a.preferenceHandler.UpdateUserPreferences)
 		}
+
+		userStores := user.Group("/stores")
+		{
+			userStores.GET("", a.storeHandler.ListUserStores)
+			userStores.POST("", a.storeHandler.SaveUserStore)
+			userStores.PATCH("/:store_id", a.storeHandler.UpdateUserStore)
+			userStores.DELETE("/:store_id", a.storeHandler.RemoveUserStore)
+		}
+
+		user.POST("/recipes", a.recipeHandler.CreateUserRecipe)
 	}
 
 	homeGroup := api.Group("/home")
@@ -132,5 +149,12 @@ func (a *Ambrosia) RegisterRoutes(r gin.IRouter) {
 	{
 		recommendGroup.POST("", a.recommendHandler.GetRecommendations)
 		recommendGroup.POST("/context", a.guard.Require(reqr.User()), a.recommendHandler.GetContext)
+	}
+
+	stores := api.Group("/stores")
+	{
+		stores.GET("/suggest", a.storeHandler.Suggest)
+		stores.GET("/:store_id", a.storeHandler.GetStore)
+		stores.POST("/:store_id/dishes", a.guard.Require(reqr.User()), a.storeHandler.UpsertStoreDish)
 	}
 }

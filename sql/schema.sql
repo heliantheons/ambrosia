@@ -45,18 +45,23 @@ CREATE TABLE IF NOT EXISTS t_recipe (
     prep_time_minutes   INTEGER,
     cook_time_minutes   INTEGER,
     total_time_minutes  INTEGER,
+    source_type         VARCHAR(24) NOT NULL DEFAULT 'catalog',
     created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE t_recipe ADD COLUMN IF NOT EXISTS source_type VARCHAR(24) NOT NULL DEFAULT 'catalog';
 COMMENT ON TABLE t_recipe IS '菜谱主表';
-COMMENT ON COLUMN t_recipe.recipe_id IS '由源文件路径生成的稳定 32 位 ID';
+COMMENT ON COLUMN t_recipe.recipe_id IS '由源文件路径或复刻规则生成的稳定 32 位 ID';
 COMMENT ON COLUMN t_recipe.images IS '图片列表 (JSON 数组)，第一张为主图';
 COMMENT ON COLUMN t_recipe.difficulty IS '难度 1-5';
 COMMENT ON COLUMN t_recipe.servings IS '份数';
+COMMENT ON COLUMN t_recipe.source_type IS '来源: catalog(公共主库) / user(用户或外部 API 录入)';
 
-CREATE UNIQUE INDEX uk_t_recipe_recipe_id ON t_recipe (recipe_id);
-CREATE UNIQUE INDEX uk_t_recipe_name ON t_recipe (name);
-CREATE INDEX idx_t_recipe_category ON t_recipe (category);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_t_recipe_recipe_id ON t_recipe (recipe_id);
+DROP INDEX IF EXISTS uk_t_recipe_name;
+CREATE UNIQUE INDEX IF NOT EXISTS uk_t_recipe_catalog_name ON t_recipe (name) WHERE source_type = 'catalog';
+CREATE INDEX IF NOT EXISTS idx_t_recipe_category ON t_recipe (category);
+CREATE INDEX IF NOT EXISTS idx_t_recipe_source_category ON t_recipe (source_type, category);
 
 -- 食材表
 CREATE TABLE IF NOT EXISTS t_ingredient (
@@ -195,3 +200,45 @@ COMMENT ON COLUMN t_view_history.recipe_id IS '关联 t_recipe.recipe_id';
 CREATE INDEX idx_t_view_history_recipe_id ON t_view_history (recipe_id);
 CREATE INDEX idx_t_view_history_user_viewed ON t_view_history (user_id, viewed_at);
 CREATE INDEX idx_t_view_history_user_recipe ON t_view_history (user_id, recipe_id);
+
+-- ==================== 门店公共事实与用户想吃收藏 ====================
+
+CREATE TABLE IF NOT EXISTS t_store (
+    _id             BIGSERIAL PRIMARY KEY,
+    store_id        VARCHAR(32) NOT NULL,
+    amap_poi_id     VARCHAR(64),
+    name            VARCHAR(128) NOT NULL,
+    city            VARCHAR(64),
+    address         VARCHAR(255),
+    cuisine         VARCHAR(64),
+    rating          VARCHAR(16),
+    cost            VARCHAR(32),
+    latitude        DOUBLE PRECISION,
+    longitude       DOUBLE PRECISION,
+    dishes          JSONB NOT NULL DEFAULT '[]',
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+COMMENT ON TABLE t_store IS '门店公共信息表（高德 POI v5 打底或用户手动录入，零外部 AI）';
+COMMENT ON COLUMN t_store.amap_poi_id IS '高德 POI 唯一标识，用于同店去重';
+COMMENT ON COLUMN t_store.dishes IS '招牌/想吃菜品列表 JSON 数组: [{"name":"宫保鸡丁","recipe_id":"..."}]';
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_t_store_store_id ON t_store (store_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_t_store_amap_poi_id ON t_store (amap_poi_id) WHERE amap_poi_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_t_store_name_city ON t_store (name, city);
+
+CREATE TABLE IF NOT EXISTS t_user_store (
+    _id             BIGSERIAL PRIMARY KEY,
+    user_id         VARCHAR(64) NOT NULL,
+    store_id        VARCHAR(32) NOT NULL,
+    status          VARCHAR(20) NOT NULL DEFAULT 'want',
+    notes           TEXT,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+COMMENT ON TABLE t_user_store IS '用户想吃/收藏的门店（与 t_favorite 同构）';
+COMMENT ON COLUMN t_user_store.status IS '状态: want(想吃) / cooked(已复刻)';
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_t_user_store_user_store ON t_user_store (user_id, store_id);
+CREATE INDEX IF NOT EXISTS idx_t_user_store_user_created ON t_user_store (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_t_user_store_user_status ON t_user_store (user_id, status);
