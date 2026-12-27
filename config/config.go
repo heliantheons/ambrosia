@@ -23,7 +23,6 @@ func Validate() error {
 	var errs []error
 	for _, key := range []string{
 		"db.url", "aegis.audience", "aegis.endpoint", "aegis.secret-key",
-		"openrouter.api-key", "openrouter.model", "amap.api-key",
 	} {
 		if strings.TrimSpace(Cfg().GetString(key)) == "" {
 			errs = append(errs, fmt.Errorf("必需配置 %s 未设置", key))
