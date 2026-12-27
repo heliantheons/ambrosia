@@ -48,7 +48,7 @@ func (r *categoryCacheRefresher) doRefresh(ctx context.Context) error {
 	var categories []string
 	err := r.db.WithContext(ctx).Model(&models.Recipe{}).
 		Distinct("category").
-		Where("category IS NOT NULL AND category != ''").
+		Where("source_type = ? AND category IS NOT NULL AND category != ''", models.RecipeSourceCatalog).
 		Pluck("category", &categories).Error
 
 	if err == nil {
@@ -196,7 +196,8 @@ func (s *Service) GetRecipe(ctx context.Context, id string) (*models.Recipe, err
 
 // GetRecipes 获取菜谱列表
 func (s *Service) GetRecipes(ctx context.Context, category, search string, limit, offset int) ([]models.Recipe, error) {
-	query := s.db.WithContext(ctx).Model(&models.Recipe{})
+	query := s.db.WithContext(ctx).Model(&models.Recipe{}).
+		Where("source_type = ?", models.RecipeSourceCatalog)
 
 	if category != "" {
 		query = query.Where("category = ?", category)
@@ -358,7 +359,7 @@ func (s *Service) GetCategories(ctx context.Context) ([]string, error) {
 	var categories []string
 	err := s.db.WithContext(ctx).Model(&models.Recipe{}).
 		Distinct("category").
-		Where("category IS NOT NULL AND category != ''").
+		Where("source_type = ? AND category IS NOT NULL AND category != ''", models.RecipeSourceCatalog).
 		Pluck("category", &categories).Error
 
 	if err == nil {

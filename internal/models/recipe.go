@@ -40,11 +40,17 @@ func (s *StringSlice) Scan(value interface{}) error {
 	return json.Unmarshal(bytes, s)
 }
 
+// RecipeSourceType 菜谱来源类型。
+const (
+	RecipeSourceCatalog = "catalog"
+	RecipeSourceUser    = "user"
+)
+
 // Recipe 菜谱表
 type Recipe struct {
 	ID               uint        `gorm:"primaryKey;autoIncrement;column:_id" json:"-"`
 	RecipeID         string      `gorm:"uniqueIndex;not null;column:recipe_id;size:32" json:"id"`
-	Name             string      `gorm:"uniqueIndex;not null;size:128" json:"name"`
+	Name             string      `gorm:"not null;size:128" json:"name"`
 	Description      *string     `gorm:"type:text" json:"description"`
 	Images           StringSlice `gorm:"type:jsonb;default:'[]'" json:"images"`
 	Category         string      `gorm:"index" json:"category"`
@@ -53,6 +59,7 @@ type Recipe struct {
 	PrepTimeMinutes  *int        `gorm:"column:prep_time_minutes" json:"prep_time_minutes"`
 	CookTimeMinutes  *int        `gorm:"column:cook_time_minutes" json:"cook_time_minutes"`
 	TotalTimeMinutes *int        `gorm:"column:total_time_minutes" json:"total_time_minutes"`
+	SourceType       string      `gorm:"not null;default:'catalog';column:source_type;size:24" json:"source_type,omitempty"`
 
 	// 关联关系（无外键约束，在应用层处理，使用 recipe_id 作为关联字段）
 	Ingredients     []Ingredient     `gorm:"foreignKey:RecipeID;references:RecipeID" json:"ingredients"`
